@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="source-bundle" content="QueryProof.zip" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>QueryProof · SQL analyzer and test runner</title>
+    <meta
+      name="description"
+      content="Run SQL scripts in SQLite or PostgreSQL, test results, trace duplicate rows and check other SQL dialects in your browser."
+    />
+    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+    <link rel="preload" as="font" href="assets/inter.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="assets/mono.woff2" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="engine.js"></script>
+    <script defer src="examples.js"></script>
+    <script defer src="lab.js"></script>
+    <script defer src="more.js"></script>
+    <script defer src="assets/formatter.js"></script>
+    <script defer src="lab-ui.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header id="header"></header>
+    <main id="workspace">
+      <div class="toolbar" id="toolbar"></div>
+      <div class="work">
+        <section class="editor card" id="editor">
+          <div class="ed-head" id="ed-head"></div>
+          <div class="ed-body" dir="ltr">
+            <div id="mark" hidden></div>
+            <div id="gutter" aria-hidden="true"></div>
+            <div id="paint" aria-hidden="true"><pre id="pretty"></pre></div>
+            <textarea
+              id="code"
+              wrap="off"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              maxlength="100000"
+              aria-label="SQL query"
+              dir="ltr"
+            ></textarea>
+          </div>
+          <div id="ed-foot" class="ed-foot"></div>
+        </section>
+        <section id="analysis" aria-live="polite" class="card analysis"></section>
+      </div>
+      <section class="card details" id="details" hidden></section>
+      <footer id="footer"></footer>
+    </main>
+    <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>QueryProof needs JavaScript to run SQLite inside your browser.</noscript>
+  </body>
+</html>
