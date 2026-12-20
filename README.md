@@ -1,6 +1,8 @@
 # QueryProof
 
-أداة لتشغيل SQL واختبار نتائجه وتتبع أخطاء التجميع الناتجة عن ربط الجداول. فكّ الضغط، ثم شغّل `py start.py --port 8000` على Windows أو `python3 start.py --port 8000` على Linux وmacOS. بدّل اللغة من أعلى الصفحة واختر المحرّك من أسفل المحرّر. لتشغيل الفحوص الآلية استخدم `node tests/all.cjs`. تقرير الفحص موجود في `dist/QA.md`.
+A tool for running SQL, testing results, and tracing aggregation errors caused by table joins. Extract the release archive, then run `py start.py --port 8000` on Windows or `python3 start.py --port 8000` on Linux and macOS. Switch languages at the top of the page and select the engine below the editor. Run `node tests/all.cjs` for automated checks. The QA report is in `dist/QA.md`.
+
+[Open QueryProof online](https://rakan05-lgtm.github.io/QueryProof/).
 
 ## Run locally
 
