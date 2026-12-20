@@ -1,45 +1,45 @@
-# QueryProof · تقرير ضمان الجودة
+# QueryProof · Quality Assurance Report
 
-آخر فحص في 20 ديسمبر 2026 بتوقيت عمّان.
+Last reviewed on December 20, 2026, Amman time.
 
-## النتيجة
+## Results
 
-نجحت مجموعات الفحص الآلية السبع. تحقّقنا أيضًا من مسارات استخدام فعلية في Chrome. يشمل الفحص بعض الأمثلة المشتركة بين المجموعات، لذلك تُعرض الأعداد منفصلة. لا تعبّر أعداد الحالات عن نسبة تغطية الكود.
+All seven automated test suites passed. Actual usage flows were also checked in Chrome. Some examples overlap between suites, so counts are reported separately and do not represent code coverage.
 
-| مجموعة الفحص | ما تم التحقق منه |
+| Test suite | Verification |
 | --- | --- |
-| `verify.cjs` | 52 سيناريو لتحليل الربط و10 حالات رفض. أعاد SQLite المستقل في Python تشغيل كل ملف مرتين واكتشف كل الحالات الـ43 التي أعطت نتيجة خاطئة عند إعادة الاستعلام الأصلي. |
-| `proof-review.cjs` | أُعيد فحص 13 حالة إضافية في SQLite المستقل. رُفض استعلام أعاد مفتاحًا خاطئًا مع مجموع صحيح. شمل الفحص أيضًا الأسماء المتداخلة وتعريفات الجداول والقيود. |
-| `lab.cjs` | 123 حالة لتشغيل SQL وفحص اللهجات والتحذيرات والمقارنات وحدود النتائج. |
-| `runner-review.cjs` | 20 حالة إضافية تشمل الدقة الرقمية، ووقت PostgreSQL، وبيانات JSON، وتظليل أسماء الجداول، والتعليقات، وحدود الأوامر، والقيَم النصية غير الصالحة. |
-| `ui-review.cjs` | 6 مجموعات لسلوك الواجهة باستخدام عناصر صفحة وهمية ومحاكاة تأخّر الردود مع محرّك SQLite الفعلي. شملت تبديل نوع المقارنة، الإلغاء، الاستيراد، حماية التعديلات، التصدير ورسم أرقام الأسطر. |
-| `site-review.cjs` | 6 اختبارات لتكامل ملفات التطبيق والأمثلة ورسائل عامل التنفيذ والأخطاء والتحقق من احتفاظ المحرّر بالجداول المخصّصة. |
-| `package_review.py` | فحص قائمة الملفات، وإعادة بناء ZIP مطابق بالبايت في البيئة نفسها، وسلامة النسخة السابقة عند تعثّر البناء، ومحاكاة بدء الخادم المحلي. شُغّلت شيفرة العامل المضمّنة في Node لفحص SQLite وتحليل الربط وصياغة MySQL. |
+| `verify.cjs` | 52 join analysis scenarios and 10 rejection cases. Independent Python SQLite executed each file twice and detected all 43 cases in which the original query produced incorrect results. |
+| `proof-review.cjs` | 13 additional cases verified using independent SQLite, including rejection of an incorrect key with a correct sum, overlapping names, table definitions and constraints. |
+| `lab.cjs` | 123 cases covering SQL execution, dialect parsing, warnings, comparisons and result limits. |
+| `runner-review.cjs` | 20 additional cases covering numeric precision, PostgreSQL timestamps, JSON, table-name shadowing, comments, statement limits and invalid text values. |
+| `ui-review.cjs` | Six UI behavior groups using mock page elements, simulated delayed responses and real SQLite, covering comparison changes, cancellation, imports, unsaved changes, exports and line numbers. |
+| `site-review.cjs` | Six integration tests covering application files, examples, worker messages, errors and preservation of custom tables in the editor. |
+| `package_review.py` | File manifest, byte-identical ZIP rebuild in the same environment, preservation of the previous archive after build failure, and simulated local server startup. Embedded worker code was executed in Node to verify SQLite, join analysis and MySQL syntax parsing. |
 
-## أخطاء أُصلحت وكيف تحققنا منها
+## Fixed defects and verification
 
-- **نجاح اختبار خاطئ**. كان تغيير ترتيب المقارنة قد يستبدل الصفوف المتوقعة بالصفوف الفعلية. في مثال البريد المفقود بقيت القيمة `[[2,"Leo"]]` بعد الانتقال إلى المقارنة بأي ترتيب. فشل الاستعلام `email = NULL` كما ينبغي، ونجح بعد تغييره إلى `email IS NULL`.
-- **تكرار نتائج الربط**. تحقّقنا من مفاتيح فريدة تقبل NULL، ومن تطابق المفتاح الرقمي 1 مع `'1'` و`'01'` في SQLite. شملت التجارب عدة سجلات أساسية وحالات دون صفوف مطابقة، وتحقّق ملف الاختبار من القيم المُعادة بما فيها مفتاح المجموعة. يعمل التصدير مع جدول باسم `candidate`.
-- **دقّة النتائج**. تحتفظ الطوابع الزمنية في PostgreSQL بأجزاء الثانية حتى الميكروثانية. نميّز بين SQL NULL وقيمة null في JSON. تُمثّل بعض الأعداد الكبيرة والتواريخ وJSON كنص. القيم العددية غير المنتهية والأعداد الصحيحة المتوقعة خارج دقّة JavaScript الآمنة مرفوضة بصيغة رقمية. اكتب العدد الكبير بين علامتي اقتباس.
-- **مصدر البيانات**. لا يُفترض أن اسم جدول مؤقت في تعبير `WITH` يتطلب بيانات العيّنة. جُرّبت كذلك أسماء جداول محاطة بعلامات اقتباس. تأكّدنا أن إضافة الصفوف المولّدة إلى التهيئة أبقت جدولًا إضافيًا وتعليقًا في نهاية السطر، وأن تجاوز الحدود يترك التهيئة كما هي.
-- **التعديلات والملفات**. لا تُطبَّق ردود تشغيل ألغي أو سبق تعديل النص بعد بدئه. يتطلّب استبدال التعديلات غير المحفوظة تأكيدًا. يفتح ملف الاختبار للمراجعة قبل التنفيذ. عند تجاوز حد محرّر واحد تتوفّر نسخة JSON تفصل التهيئة عن الاستعلام.
-- **النتائج الطويلة**. عُدّ 50 ألف صف وعُرضت أول 500 نتيجة. رفض محرّك المقارنة اعتبار المعاينة المقتطعة تطابقًا كاملًا. راجعنا سلوك المحرّر حتى 100 ألف سطر دون إنشاء عنصر واجهة لكلّ سطر.
+- **False test passes:** Changing comparison order could replace expected rows with actual rows. In the Missing emails example, the expectation `[[2,"Leo"]]` remained unchanged when switching to unordered comparison. The query `email = NULL` failed as intended and passed after changing it to `email IS NULL`.
+- **Join duplication:** Verified nullable unique keys and matching numeric key 1 against `'1'` and `'01'` in SQLite. Tests included multiple parent records and unmatched rows. Regression files verified returned values including group keys. Export works with a table named `candidate`.
+- **Result precision:** PostgreSQL timestamps preserve microseconds. SQL NULL and JSON null are distinguished. Some large numbers, dates and JSON values are represented as text. Non-finite numbers and expected integers outside JavaScript's safe range are rejected in numeric form. Enter large integers as quoted strings.
+- **Data sources:** A temporary table name in a WITH expression does not automatically require demo data. Quoted table names were also tested. Adding generated rows preserved an extra table and an end-of-line comment in Setup. Exceeding limits leaves Setup unchanged.
+- **Edits and files:** Responses from cancelled runs or runs superseded by editor changes are not applied. Replacing unsaved edits requires confirmation. Imported test files open for review before execution. If one editor's limit would be exceeded, a JSON export separates Setup and Query.
+- **Long results:** 50,000 rows were counted and the first 500 displayed. The comparison engine rejected truncated previews as complete matches. Editor behavior was reviewed for up to 100,000 lines without creating one UI element per line.
 
-## فحص المتصفّح والوصول
+## Browser and accessibility checks
 
-- في Chrome شغّلنا إجراءً مخزّنًا في PostgreSQL وراجعنا مخرجات `CALL` والاختبار النهائي. تحقّقنا من أن وضع MySQL يصف فحص الصياغة بوضوح. جرّبنا إلغاء استبدال نص وتتبّع السطر المسبّب للتكرار من تبويب التهيئة. نفّذنا `SELECT 42` في نهاية نص من 99,989 سطرًا وتحقّقنا من محاذاة رقم السطر الأخير.
-- فُحصت شاشة تتبّع الربط بالإنجليزية الفاتحة والعربية الداكنة بعروض 320 و360 و640 و768 و900 و960 و1024 و1280 بكسل. أظهر الفحص مشكلة في وصول لوحة المفاتيح للجدول عند 768 بكسل. بعد الإصلاح لم يرصد axe-core 4.14.1 مخالفات في الحالات الـ16، ولم تتجاوز الصفحة عرض الإطار. فُحصت أيضًا 12 حالة لنتائج الاختبار الناجحة والفاشلة باللغتين دون مخالفات مرصودة.
-- هذه عينات في إطارات Chrome. لم تُختبر كل الشاشات باستخدام قارئ شاشة أو على أجهزة Android وiOS فعلية أو على Safari وFirefox.
+- Chrome checks included executing a PostgreSQL stored procedure and reviewing CALL output and the final test; verifying that MySQL mode clearly describes syntax-only checking; cancelling text replacement; tracing a duplication-causing line from Setup; and executing SELECT 42 at the end of 99,989 lines while verifying final line-number alignment.
+- The join trace screen was checked in English light mode and Arabic dark mode at widths of 320, 360, 640, 768, 900, 960, 1024 and 1280 pixels. A keyboard accessibility issue with the table at 768 pixels was fixed. After the fix, axe-core 4.14.1 reported no violations across the 16 cases, and the page did not exceed the viewport width. Twelve passing and failing test-result cases in both languages were also checked with no detected violations.
+- These are Chrome viewport samples. Not every screen was tested with a screen reader, physical Android or iOS devices, Safari or Firefox.
 
-## حدود النتائج
+## Limitations
 
-- يمكن تنفيذ SQL محليًا عبر SQLite وPostgreSQL المضمّن باستخدام PGlite. فحص MySQL وMariaDB وSQL Server وBigQuery وSnowflake وRedshift وHive وTrino وDb2 وAthena وFlink SQL نحوي فقط. تختلف أوامر الخادم والملفات والصلاحيات عن بيئات الإنتاج.
-- يفترض تحليل التكرار التلقائي احتساب كل سجل مصدر مرة واحدة. يستخدم عيّنة مولّدة لأب واحد وقيمًا غير فارغة، ويقتصر على أنماط محددة من SUM وCOUNT في SQLite. قبول المقترح على العيّنة لا يضمن صحته لبياناتك. راجع القاعدة وحدّد النتائج المتوقعة على مدخلات مستقلة. التنبيهات واختيار بيانات العرض آليًا قابلان للخطأ.
-- الحدّ لكل محرّر 100 ألف وحدة نصية و100 أمر. تحليل الربط التلقائي مخصّص للنصوص حتى 20 ألف وحدة ويُجرَّب التنفيذ العام عند عدم انطباقه. يعرض التطبيق حتى 500 صف لكل نتيجة، و120 عمودًا و10 آلاف خلية إجمالًا ضمن ميزانية المعاينة. تُختصر بعض القيم الطويلة. تختلف مهلة التشغيل والذاكرة المتاحة حسب المحرّك والجهاز.
-- لم تُجرَ اختبارات تحميل إنتاجية أو مراجعة أمنية مستقلة أو مطابقة شاملة لكل إصدارات قواعد البيانات.
+- SQL executes locally using SQLite and embedded PostgreSQL via PGlite. MySQL, MariaDB, SQL Server, BigQuery, Snowflake, Redshift, Hive, Trino, Db2, Athena and Flink SQL are syntax-only. Server, file and permission commands differ from production environments.
+- Automatic fanout analysis assumes each source record contributes once. It uses a generated sample with one parent and non-null values and supports specific SUM and COUNT patterns in SQLite. Passing on the sample does not guarantee correctness for your data. Review the intended rule and define expected results on independent inputs. Automated warnings and demo data selection can be incorrect.
+- Each editor supports up to 100,000 text units and 100 statements. Automatic join analysis is limited to 20,000 text units; general execution is attempted when it does not apply. The preview budget allows up to 500 rows per result, 120 columns and 10,000 cells overall. Some long values are shortened. Timeouts and available memory vary by engine and device.
+- Production load testing, independent security review and comprehensive compatibility testing across database versions have not been performed.
 
-## إعادة الفحص
+## Reproduce the checks
 
-بعد فكّ الضغط افتح مجلد المشروع وشغّل `node tests/all.cjs` من الطرفية. يشغّل الأمر الفحوص الآلية السبع ويتوقّف عند أول مجموعة تفشل. فحوص المتصفّح منفصلة. تحتاج إلى Node.js 22 فأحدث وPython 3.9 فأحدث. استُخدم في هذه المراجعة Node.js 24.24.0 وPython 3.12.16 مع SQLite 3.55.0.
+Extract the archive and run `node tests/all.cjs` from the project directory. This runs all seven automated suites and stops at the first failure. Browser checks are separate. Node.js 22+ and Python 3.9+ are required. This review used Node.js 24.24.0 and Python 3.12.16 with SQLite 3.55.0.
 
-للتجربة في المتصفّح شغّل `py start.py --port 8000` على Windows أو `python3 start.py --port 8000` على Linux وmacOS. اختر مثال «البريد المفقود»، وغيّر نوع المقارنة ثم صحّح الشرط وأعد التشغيل.
+For browser testing, run `py start.py --port 8000` on Windows or `python3 start.py --port 8000` on Linux and macOS. Select the Missing emails example, change the comparison type, correct the condition and rerun.
